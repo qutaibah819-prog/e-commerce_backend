@@ -1,0 +1,12 @@
+process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret";
+process.env.JWT_ACCESS_EXPIRATION_MINUTES = "30";
+process.env.JWT_REFRESH_EXPIRATION_DAYS = "30";
+process.env.userOracle = process.env.userOracle || "test";
+process.env.passwordOracle = process.env.passwordOracle || "test";
+process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret";
+process.env.JWT_ACCESS_EXPIRATION_MINUTES = "30";
+process.env.JWT_REFRESH_EXPIRATION_DAYS = "30";
+process.env.userOracle = process.env.userOracle || "test";
+process.env.passwordOracle = process.env.passwordOracle || "test";
