@@ -12,7 +12,7 @@ const { commonAuth, adminAuth } = require("../middlewares/auth");
 const router = express.Router();
 
 router.post("/", adminAuth, addProductController);
-router.get("/", commonAuth, getAllProductsController);
+router.get("/", getAllProductsController);
 router.get("/search", commonAuth, searchProductsController);
 router.get("/:id", commonAuth, getProductByIdController);
 router.put("/:id", adminAuth, updateProductController);
