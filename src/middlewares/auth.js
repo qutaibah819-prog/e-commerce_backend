@@ -44,6 +44,18 @@ next()
 
 })
 
+const userAuth=catchAsync(async(req,res,next)=>{
+const token=req.cookies.token
+if(!token){
+    throw new apiError('unAuthorize you have to login',status.UNAUTHORIZED)
+}
+
+const decoded=await jwt.verify(token,config.jwt.secret)
+req.user=decoded
+next()
+})
+
+
 const accessAuth=catchAsync(async(req,res,next)=>{
 const accessToken=req.cookies.accessToken
 if(!accessToken){
@@ -56,4 +68,4 @@ next()
 
 
 
-module.exports={commonAuth,adminAuth,accessAuth}
+module.exports={commonAuth,adminAuth,userAuth,accessAuth}

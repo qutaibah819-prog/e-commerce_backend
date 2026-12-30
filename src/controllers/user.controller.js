@@ -4,7 +4,7 @@ const status = require('http-status')
 const { storedToken } = require('../utils/token.util')
 
 const createUserController = catchAsync(async (req, res) => {
-    const userData = req.body
+    const userData = { ...req.body, role: 'user' }
     const createdUser = await createUserService(userData)
     storedToken(res, createdUser.token)
     return res.status(status.status.CREATED).json(createdUser)
@@ -18,9 +18,9 @@ const createAdminController = catchAsync(async (req, res) => {
 })
 
 const updateUserController = catchAsync(async (req, res) => {
-    const userId = Number(req.params.userId)
     const userData = req.body
-    const updatedUser = await updateUserService(userId, userData)
+    const userId=req.user.id
+        const updatedUser = await updateUserService(userId, userData)
     return res.status(status.status.OK).json(updatedUser)
 })
 
@@ -30,9 +30,15 @@ const getUserByIdController = catchAsync(async (req, res) => {
     return res.status(status.status.OK).json(user)
 })
 
+const getCurrentUserController = catchAsync(async (req, res) => {
+    const user = await getUserByIdService(Number(req.user.id))
+    return res.status(status.status.OK).json(user)
+})
+
 module.exports = {
     createUserController,
     createAdminController,
     updateUserController,
-    getUserByIdController
+    getUserByIdController,
+    getCurrentUserController
 }

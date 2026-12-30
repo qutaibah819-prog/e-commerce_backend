@@ -22,6 +22,7 @@ jest.mock("../../src/repositry/category.repositry");
 jest.mock("../../src/repositry/favorite.repositry");
 jest.mock("../../src/repositry/comment.repositry");
 jest.mock("../../src/repositry/order.repositry");
+jest.mock("../../src/repositry/user.repositry");
 
 const request = require("supertest");
 const app = require("../../src/app");
@@ -30,8 +31,27 @@ const categoryRepository = require("../../src/repositry/category.repositry");
 const favoriteRepository = require("../../src/repositry/favorite.repositry");
 const commentRepository = require("../../src/repositry/comment.repositry");
 const orderRepository = require("../../src/repositry/order.repositry");
+const userRepository = require("../../src/repositry/user.repositry");
 
 describe("Store API integration", () => {
+    it("GET /user/me returns the authenticated user without accepting a client-supplied ID", async () => {
+        userRepository.getUserById.mockResolvedValue({
+            username: "Qutaibah",
+            email: "user@example.com",
+            role: "user"
+        });
+
+        const response = await request(app).get("/user/me");
+
+        expect(response.status).toBe(200);
+        expect(userRepository.getUserById).toHaveBeenCalledWith(1);
+        expect(response.body).toMatchObject({
+            userId: 1,
+            username: "Qutaibah",
+            email: "user@example.com"
+        });
+    });
+
     it("GET /product returns products", async () => {
         productRepository.getAllProducts.mockResolvedValue([
             { ID: 1, NAME: "Phone" }
