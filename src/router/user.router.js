@@ -3,7 +3,7 @@ const { createUserController, createAdminController, updateUserController, getUs
 
 
 const authLimiter = require("../middlewares/limiter");
-const { commonAuth, userAuth, adminAuth } = require("../middlewares/auth");
+const { userAuth, adminAuth } = require("../middlewares/auth");
 
 const router=express.Router()
 

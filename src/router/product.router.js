@@ -5,16 +5,24 @@ const {
     getProductByIdController,
     updateProductController,
     deleteProductController,
-    searchProductsController
+    searchProductsController,
+    filterProductsController,
+    getPublicOverviewController,
+    searchSuggestionsController
 } = require("../controllers/product.controller");
-const { commonAuth, adminAuth } = require("../middlewares/auth");
+const { setRatingController } = require("../controllers/rating.controller");
+const { optionalUserAuth, adminAuth, userAuth } = require("../middlewares/auth");
 
 const router = express.Router();
 
 router.post("/", adminAuth, addProductController);
-router.get("/", getAllProductsController);
-router.get("/search", commonAuth, searchProductsController);
-router.get("/:id", commonAuth, getProductByIdController);
+router.get("/", optionalUserAuth, getAllProductsController);
+router.get("/filter", optionalUserAuth, filterProductsController);
+router.get("/suggestions", searchSuggestionsController);
+router.get("/overview", getPublicOverviewController);
+router.get("/search", optionalUserAuth, searchProductsController);
+router.post("/:id/rate", userAuth, setRatingController);
+router.get("/:id", optionalUserAuth, getProductByIdController);
 router.put("/:id", adminAuth, updateProductController);
 router.delete("/:id", adminAuth, deleteProductController);
 

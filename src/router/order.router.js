@@ -1,15 +1,21 @@
 const express = require("express");
 const {
     createOrderController,
-    cancelOrderController,
-    getOrderDetailsController
+    getUserOrdersController,
+    getOrderDetailsController,
+    updateOrderController,
+    removeOrderItemController,
+    deleteOrderController
 } = require("../controllers/order.controller");
-const { commonAuth } = require("../middlewares/auth");
+const { userAuth } = require("../middlewares/auth");
 
 const router = express.Router();
 
-router.post("/", commonAuth, createOrderController);
-router.get("/:id", commonAuth, getOrderDetailsController);
-router.delete("/:id", commonAuth, cancelOrderController);
+router.post("/", userAuth, createOrderController);
+router.get("/my-orders", userAuth, getUserOrdersController);
+router.get("/:id", userAuth, getOrderDetailsController);
+router.patch("/:id", userAuth, updateOrderController);
+router.delete("/:id/items/:itemId", userAuth, removeOrderItemController);
+router.delete("/:id", userAuth, deleteOrderController);
 
 module.exports = router;

@@ -30,6 +30,7 @@ const updateUserService = async (userId, userData) => {
 const getUserByIdService = async (userId) => {
     const user = await getUserById(userId)
     if (!user) {
+        console.log('resdata',userId)
         throw new ApiError("User not found", status.status.NOT_FOUND)
     }
     return { userId, ...user }

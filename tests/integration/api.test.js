@@ -1,10 +1,10 @@
 jest.mock("../../src/middlewares/auth", () => ({
-    commonAuth: (req, res, next) => {
-        req.user = { id: 1, role: "admin" };
+    userAuth: (req, res, next) => {
+        req.user = { id: 1, role: "user" };
         next();
     },
-    userAuth: (req, res, next) => {
-        req.user = { id: 1, role: "admin" };
+    optionalUserAuth: (req, res, next) => {
+        req.user = { id: 1, role: "user" };
         next();
     },
     adminAuth: (req, res, next) => {
@@ -18,6 +18,7 @@ jest.mock("../../src/middlewares/auth", () => ({
 }));
 
 jest.mock("../../src/repositry/product.repositry");
+jest.mock("../../src/repositry/dto.repositry");
 jest.mock("../../src/repositry/category.repositry");
 jest.mock("../../src/repositry/favorite.repositry");
 jest.mock("../../src/repositry/comment.repositry");
@@ -27,6 +28,7 @@ jest.mock("../../src/repositry/user.repositry");
 const request = require("supertest");
 const app = require("../../src/app");
 const productRepository = require("../../src/repositry/product.repositry");
+const dtoRepository = require("../../src/repositry/dto.repositry");
 const categoryRepository = require("../../src/repositry/category.repositry");
 const favoriteRepository = require("../../src/repositry/favorite.repositry");
 const commentRepository = require("../../src/repositry/comment.repositry");
@@ -61,6 +63,15 @@ describe("Store API integration", () => {
 
         expect(response.status).toBe(200);
         expect(response.body.products).toHaveLength(1);
+    });
+
+    it("GET /products passes identity and pagination to the product listing", async () => {
+        productRepository.getAllProducts.mockResolvedValue([]);
+
+        const response = await request(app).get("/products?offset=2&limit=3");
+
+        expect(response.status).toBe(200);
+        expect(productRepository.getAllProducts).toHaveBeenCalledWith(1, 2, 3);
     });
 
     it("POST /product validates and creates products", async () => {
@@ -130,7 +141,7 @@ describe("Store API integration", () => {
     });
 
     it("GET /product/999 returns a not-found response", async () => {
-        productRepository.getProductById.mockResolvedValue([]);
+        dtoRepository.getProductDetails.mockResolvedValue([]);
 
         const response = await request(app).get("/product/999");
 

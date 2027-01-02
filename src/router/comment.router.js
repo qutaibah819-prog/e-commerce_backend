@@ -5,13 +5,13 @@ const {
     deleteCommentController,
     getProductCommentsController
 } = require("../controllers/comment.controller");
-const { commonAuth } = require("../middlewares/auth");
+const { userAuth } = require("../middlewares/auth");
 
 const router = express.Router();
 
-router.get("/product/:productId", commonAuth, getProductCommentsController);
-router.post("/", commonAuth, createCommentController);
-router.put("/:id", commonAuth, updateCommentController);
-router.delete("/:id", commonAuth, deleteCommentController);
+router.get("/product/:productId", getProductCommentsController);
+router.post("/", userAuth, createCommentController);
+router.put("/:id", userAuth, updateCommentController);
+router.delete("/:id", userAuth, deleteCommentController);
 
 module.exports = router;

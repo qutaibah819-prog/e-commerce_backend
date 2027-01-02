@@ -1,10 +1,12 @@
 jest.mock("../../src/repositry/product.repositry");
+jest.mock("../../src/repositry/dto.repositry");
 jest.mock("../../src/repositry/category.repositry");
 jest.mock("../../src/repositry/favorite.repositry");
 jest.mock("../../src/repositry/comment.repositry");
 jest.mock("../../src/repositry/order.repositry");
 
 const productRepository = require("../../src/repositry/product.repositry");
+const dtoRepository = require("../../src/repositry/dto.repositry");
 const categoryRepository = require("../../src/repositry/category.repositry");
 const favoriteRepository = require("../../src/repositry/favorite.repositry");
 const commentRepository = require("../../src/repositry/comment.repositry");
@@ -26,10 +28,10 @@ describe("Product service", () => {
     });
 
     it("maps product not found to 404", async () => {
-        productRepository.getProductById.mockResolvedValue([]);
+        dtoRepository.getProductDetails.mockResolvedValue([]);
 
-        await expect(productService.getProductByIdService(99))
-            .rejects.toBeInstanceOf(ApiError);
+        await expect(productService.getProductByIdService(99, null))
+            .rejects.toMatchObject({ status: 404 });
     });
 
     it("rejects invalid repository results", async () => {
@@ -55,17 +57,31 @@ describe("Order service", () => {
         })).resolves.toMatchObject({ order_id: 10, status: "SUCCESS" });
     });
 
-    it("rejects cancelled or invalid orders", async () => {
-        orderRepository.cancelOrder.mockResolvedValue({ status: "ALREADY_CANCELLED" });
+    it("rejects invalid order updates", async () => {
+        orderRepository.getOrderDetails.mockResolvedValue({
+            order: [{ USER_ID: 1 }],
+            items: []
+        });
+        orderRepository.updateOrderInfo.mockResolvedValue({ status: "INVALID_UPDATE" });
 
-        await expect(orderService.cancelOrderService(10))
-            .rejects.toMatchObject({ status: 409 });
+        await expect(orderService.updateOrderInfoService(10, 1, "Amman", null))
+            .rejects.toMatchObject({ status: 400 });
     });
 
     it("returns order details only when the order exists", async () => {
         orderRepository.getOrderDetails.mockResolvedValue({ order: [], items: [] });
 
-        await expect(orderService.getOrderDetailsService(10))
+        await expect(orderService.getOrderDetailsService(10, 1))
+            .rejects.toMatchObject({ status: 404 });
+    });
+
+    it("does not return another user's order", async () => {
+        orderRepository.getOrderDetails.mockResolvedValue({
+            order: [{ USER_ID: 2 }],
+            items: []
+        });
+
+        await expect(orderService.getOrderDetailsService(10, 1))
             .rejects.toMatchObject({ status: 404 });
     });
 });

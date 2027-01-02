@@ -5,6 +5,7 @@ const ApiError = require('../utils/apiError');
 
 const errorConverter = (err, req, res, next) => {
   let error = err;
+  console.log(err)
  let statusCode;
     let message;
     let isOperational = false;

@@ -8,24 +8,21 @@ const catchAsync = require("../utils/catchAsync");
 const { status } = require("http-status");
 
 const createCommentController = catchAsync(async (req, res) => {
-    const userId = req.user?.id ?? req.admin?.id;
-    const result = await createCommentService(userId, req.body);
+    const result = await createCommentService(req.user.id, req.body);
     return res.status(status.CREATED).json(result);
 });
 
 const updateCommentController = catchAsync(async (req, res) => {
-    const userId = req.user?.id ?? req.admin?.id;
     const result = await updateCommentService(
         Number(req.params.id),
-        userId,
+        req.user.id,
         req.body.content
     );
     return res.status(status.OK).json(result);
 });
 
 const deleteCommentController = catchAsync(async (req, res) => {
-    const userId = req.user?.id ?? req.admin?.id;
-    await deleteCommentService(Number(req.params.id), userId);
+    await deleteCommentService(Number(req.params.id), req.user.id);
     return res.status(status.NO_CONTENT).send();
 });
 

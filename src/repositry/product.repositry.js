@@ -22,21 +22,25 @@ const addProduct = async (product) => {
     return result.p_message_return;
 };
 
-const getAllProducts = async () => executeOracle(
-    `BEGIN product.get_all_products(:p_products); END;`,
+const getAllProducts = async (userId, offset, limit) => executeOracle(
+    `BEGIN product.get_all_products(:p_user_id, :p_offset, :p_limit, :p_products); END;`,
     {
+        p_user_id: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: userId },
+        p_offset: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: offset },
+        p_limit: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: limit },
         p_products: { type: OracleDB.CURSOR, dir: OracleDB.BIND_OUT }
     },
     "p_products"
 );
 
-const getProductById = async (id) => executeOracle(
-    `BEGIN product.get_product_by_id(:v_id, :product); END;`,
+const getProductById = async (id, userId) => executeOracle(
+    `BEGIN product.get_product_by_id(:v_id, :p_user_id, :p_product); END;`,
     {
         v_id: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: id },
-        product: { type: OracleDB.CURSOR, dir: OracleDB.BIND_OUT }
+        p_user_id: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: userId },
+        p_product: { type: OracleDB.CURSOR, dir: OracleDB.BIND_OUT }
     },
-    "product"
+    "p_product"
 );
 
 const updateProduct = async (id, product) => {
@@ -70,13 +74,16 @@ const deleteProduct = async (id) => {
     return result.p_message_return;
 };
 
-const searchProducts = async (key) => executeOracle(
-    `BEGIN product.search_product(:key, :result); END;`,
+const searchProducts = async (key, userId, offset, limit) => executeOracle(
+    `BEGIN product.search_product(:p_key, :p_user_id, :p_offset, :p_limit, :p_result); END;`,
     {
-        key: { type: OracleDB.STRING, dir: OracleDB.BIND_IN, val: key },
-        result: { type: OracleDB.CURSOR, dir: OracleDB.BIND_OUT }
+        p_key: { type: OracleDB.STRING, dir: OracleDB.BIND_IN, val: key },
+        p_user_id: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: userId },
+        p_offset: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: offset },
+        p_limit: { type: OracleDB.NUMBER, dir: OracleDB.BIND_IN, val: limit },
+        p_result: { type: OracleDB.CURSOR, dir: OracleDB.BIND_OUT }
     },
-    "result"
+    "p_result"
 );
 
 module.exports = {

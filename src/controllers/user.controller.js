@@ -2,6 +2,7 @@ const { createUserService, createAdminService, updateUserService, getUserByIdSer
 const catchAsync = require('../utils/catchAsync')
 const status = require('http-status')
 const { storedToken } = require('../utils/token.util')
+const apiError = require('../utils/apiError')
 
 const createUserController = catchAsync(async (req, res) => {
     const userData = { ...req.body, role: 'user' }
@@ -31,7 +32,19 @@ const getUserByIdController = catchAsync(async (req, res) => {
 })
 
 const getCurrentUserController = catchAsync(async (req, res) => {
+   
     const user = await getUserByIdService(Number(req.user.id))
+
+if(!user){
+    res.clearCookie('token',{
+        httpOnly:true,
+        sameSite:'strict',
+        path:'/'
+    })
+    
+    throw new apiError('user not found ',status.status.NOT_FOUND)
+}
+    
     return res.status(status.status.OK).json(user)
 })
 

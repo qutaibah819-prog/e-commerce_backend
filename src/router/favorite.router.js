@@ -4,12 +4,12 @@ const {
     removeFavoriteController,
     getUserFavoritesController
 } = require("../controllers/favorite.controller");
-const { commonAuth } = require("../middlewares/auth");
+const { userAuth } = require("../middlewares/auth");
 
 const router = express.Router();
 
-router.get("/", commonAuth, getUserFavoritesController);
-router.post("/:productId", commonAuth, addFavoriteController);
-router.delete("/:productId", commonAuth, removeFavoriteController);
+router.get("/", userAuth, getUserFavoritesController);
+router.post("/:productId", userAuth, addFavoriteController);
+router.delete("/:productId", userAuth, removeFavoriteController);
 
 module.exports = router;

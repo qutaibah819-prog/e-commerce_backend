@@ -8,6 +8,8 @@ const userRepository = require("../../src/repositry/user.repositry");
 const passwordUtil = require("../../src/utils/password.util");
 const tokenUtil = require("../../src/utils/token.util");
 const { loginService } = require("../../src/service/auth.service");
+const jwt = require("jsonwebtoken");
+const { optionalUserAuth } = require("../../src/middlewares/auth");
 const {
     createUserService,
     updateUserService,
@@ -69,6 +71,41 @@ describe("User service", () => {
             password: "password",
             role: "user"
         })).resolves.toMatchObject({ userId: 10, token: "token" });
+    });
+
+    describe("Optional user authentication", () => {
+        it("continues anonymously when the user token is missing", () => {
+            const req = { cookies: {} };
+            const next = jest.fn();
+
+            optionalUserAuth(req, {}, next);
+
+            expect(req.user).toBeNull();
+            expect(next).toHaveBeenCalledTimes(1);
+        });
+
+        it("continues anonymously when the user token is invalid", () => {
+            const req = { cookies: { token: "invalid-token" } };
+            const next = jest.fn();
+
+            optionalUserAuth(req, {}, next);
+
+            expect(req.user).toBeNull();
+            expect(next).toHaveBeenCalledTimes(1);
+        });
+
+        it("sets the decoded user for a valid token", () => {
+            const user = { id: 7 };
+            const req = {
+                cookies: { token: jwt.sign(user, process.env.JWT_SECRET) }
+            };
+            const next = jest.fn();
+
+            optionalUserAuth(req, {}, next);
+
+            expect(req.user).toMatchObject(user);
+            expect(next).toHaveBeenCalledTimes(1);
+        });
     });
 
     it("updates a user", async () => {

@@ -1,11 +1,17 @@
 const {
     addProduct,
     getAllProducts,
-    getProductById,
     updateProduct,
     deleteProduct,
     searchProducts
 } = require("../repositry/product.repositry");
+const {
+    getProductDetails,
+    filterProducts,
+    getOverview,
+    getRelatedProducts,
+    searchSuggestions
+} = require("../repositry/dto.repositry");
 const ApiError = require("../utils/apiError");
 const { status } = require("http-status");
 
@@ -26,14 +32,29 @@ const addProductService = async (product) => ({
     message: validateResult(await addProduct(product))
 });
 
-const getAllProductsService = async () => getAllProducts();
+const parsePagination = (offset = 0, limit = 5) => {
+    const parsedOffset = Number(offset);
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedOffset) || parsedOffset < 0
+        || !Number.isInteger(parsedLimit) || parsedLimit < 1) {
+        throw new ApiError("Invalid pagination parameters", status.BAD_REQUEST);
+    }
+    return { offset: parsedOffset, limit: parsedLimit };
+};
 
-const getProductByIdService = async (id) => {
-    const [product] = await getProductById(id);
+const getAllProductsService = async (userId, offset, limit) => {
+    const pagination = parsePagination(offset, limit);
+    return getAllProducts(userId, pagination.offset, pagination.limit);
+};
+
+const getProductByIdService = async (id, userId) => {
+    const [product] = await getProductDetails(id, userId);
+    console.log('product1',product)
     if (!product) {
         throw new ApiError("Product not found", status.NOT_FOUND);
     }
-    return product;
+    const relatedProducts = await getRelatedProducts(id, userId, 4);
+    return { product, relatedProducts };
 };
 
 const updateProductService = async (id, product) => ({
@@ -44,7 +65,48 @@ const deleteProductService = async (id) => ({
     message: validateResult(await deleteProduct(id))
 });
 
-const searchProductsService = async (key) => searchProducts(key);
+const searchProductsService = async (key, userId, offset, limit) => {
+    const pagination = parsePagination(offset, limit);
+    return searchProducts(key, userId, pagination.offset, pagination.limit);
+};
+
+const filterProductsService = async (filters, userId, offset, limit) => {
+    const pagination = parsePagination(offset, limit);
+    const parseOptionalNumber = (value) => {
+        if (value === undefined || value === null || value === "") {
+            return null;
+        }
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed)) {
+            throw new ApiError("Invalid product filter", status.BAD_REQUEST);
+        }
+        return parsed;
+    };
+    return filterProducts(
+        parseOptionalNumber(filters.rating),
+        parseOptionalNumber(filters.price),
+        filters.category || null,
+        userId,
+        pagination.offset,
+        pagination.limit
+    );
+};
+
+const getOverviewService = async () => {
+    const [stats] = await getOverview();
+    if (!stats) {
+        throw new ApiError("Overview data not found", status.INTERNAL_SERVER_ERROR);
+    }
+    return stats;
+};
+
+const searchSuggestionsService = async (key) => {
+    const searchKey = typeof key === "string" ? key.trim() : "";
+    if (!searchKey) {
+        return [];
+    }
+    return searchSuggestions(searchKey);
+};
 
 module.exports = {
     addProductService,
@@ -52,5 +114,8 @@ module.exports = {
     getProductByIdService,
     updateProductService,
     deleteProductService,
-    searchProductsService
+    searchProductsService,
+    filterProductsService,
+    getOverviewService,
+    searchSuggestionsService
 };
